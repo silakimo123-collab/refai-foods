@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refai Foods - لوحة التحكم</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-logo">🍬 Refai Foods</div>
+            <h2>لوحة التحكم</h2>
+            <div class="form-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور">
+            </div>
+            <button class="btn-primary" onclick="login()">تسجيل الدخول</button>
+            <p id="loginError" style="color:#DC3545;margin-top:12px;text-align:center;display:none;font-size:14px"></p>
+        </div>
+    </div>
+
+    <div id="dashboardPage" style="display:none">
+        <div class="admin-layout">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <span class="logo-icon">🍬</span>
+                    <span>Refai Foods</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <button class="active" onclick="showSection('dashboard', this)">📊 الرئيسية</button>
+                    <button onclick="showSection('orders', this)">📦 الطلبات</button>
+                    <button onclick="showSection('products', this)">🍪 المنتجات</button>
+                    <button onclick="showSection('branches', this)">🏪 الفروع</button>
+                    <button onclick="showSection('inventory', this)">📦 المخزون</button>
+                    <button onclick="showSection('reports', this)">📈 التقارير</button>
+                    <button onclick="showSection('reviews', this)">⭐ التقييمات</button>
+                    <button onclick="showSection('notifications', this)">🔔 الإشعارات</button>
+                    <button onclick="showSection('news', this)">📰 العروض</button>
+                    <button onclick="syncData()">🔄 مزامنة</button>
+                    <button onclick="logout()" style="margin-top:auto;color:#DC3545">🚪 خروج</button>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <div id="section-dashboard" class="section active">
+                    <h1>📊 لوحة التحكم</h1>
+                    <div id="dashboardStats" class="stats-grid"></div>
+                    <div class="card" style="margin-top:24px">
+                        <h3>📋 آخر الطلبات</h3>
+                        <div id="recentOrders"></div>
+                    </div>
+                </div>
+
+                <div id="section-orders" class="section">
+                    <h1>📦 الطلبات</h1>
+                    <div class="filter-bar">
+                        <select id="orderStatusFilter" onchange="loadOrders()">
+                            <option value="">الكل</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="confirmed">مؤكد</option>
+                            <option value="preparing">قيد التحضير</option>
+                            <option value="ready">جاهز</option>
+                            <option value="delivered">تم التوصيل</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                    </div>
+                    <div id="ordersTable"></div>
+                </div>
+
+                <div id="section-products" class="section">
+                    <h1>🍪 المنتجات</h1>
+                    <div id="productsTable"></div>
+                </div>
+
+                <div id="section-branches" class="section">
+                    <h1>🏪 الفروع</h1>
+                    <div id="branchesTable"></div>
+                </div>
+
+                <div id="section-inventory" class="section">
+                    <h1>📦 المخزون</h1>
+                    <div id="inventoryTable"></div>
+                </div>
+
+                <div id="section-reports" class="section">
+                    <h1>📈 التقارير والمبيعات</h1>
+                    <div id="reportStats" class="stats-grid"></div>
+                    <div class="card" style="margin-top:24px">
+                        <h3>📊 المبيعات اليومية (آخر 7 أيام)</h3>
+                        <div id="dailySalesChart"></div>
+                    </div>
+                    <div class="card" style="margin-top:20px">
+                        <h3>🏆 أفضل المنتجات</h3>
+                        <div id="topProducts"></div>
+                    </div>
+                    <div class="card" style="margin-top:20px">
+                        <h3>🏪 أداء الفروع</h3>
+                        <div id="branchPerformance"></div>
+                    </div>
+                </div>
+
+                <div id="section-reviews" class="section">
+                    <h1>⭐ التقييمات</h1>
+                    <div id="reviewsContent"></div>
+                </div>
+
+                <div id="section-notifications" class="section">
+                    <h1>🔔 الإشعارات</h1>
+                    <div class="filter-bar">
+                        <button class="btn-primary" onclick="openSendNotification()" style="width:auto;padding:12px 24px;border-radius:10px">إرسال إشعار جديد</button>
+                    </div>
+                    <div id="notificationsTable"></div>
+                </div>
+
+                <div id="section-news" class="section">
+                    <h1>📰 العروض والأخبار</h1>
+                    <div class="filter-bar">
+                        <button class="btn-primary" onclick="openCreateNews()" style="width:auto;padding:12px 24px;border-radius:10px">إضافة عرض جديد</button>
+                    </div>
+                    <div id="newsTable"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="notificationModal">
+        <div class="modal">
+            <h2>🔔 إرسال إشعار</h2>
+            <div class="form-group">
+                <label>العنوان</label>
+                <input type="text" id="notifTitle" placeholder="عنوان الإشعار">
+            </div>
+            <div class="form-group">
+                <label>العنوان (عربي)</label>
+                <input type="text" id="notifTitleAr" placeholder="العنوان بالعربي">
+            </div>
+            <div class="form-group">
+                <label>الرسالة</label>
+                <textarea id="notifMessage" placeholder="نص الإشعار"></textarea>
+            </div>
+            <div class="form-group">
+                <label>الرسالة (عربي)</label>
+                <textarea id="notifMessageAr" placeholder="النص بالعربي"></textarea>
+            </div>
+            <div class="form-group">
+                <label>النوع</label>
+                <select id="notifType">
+                    <option value="info">معلومات</option>
+                    <option value="offer">عرض</option>
+                    <option value="order">طلب</option>
+                    <option value="alert">تنبيه</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('notificationModal')">إلغاء</button>
+                <button class="btn-primary" onclick="sendNotification()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="newsModal">
+        <div class="modal">
+            <h2>📰 إضافة عرض/خبر</h2>
+            <div class="form-group">
+                <label>العنوان</label>
+                <input type="text" id="newsTitle" placeholder="العنوان">
+            </div>
+            <div class="form-group">
+                <label>العنوان (عربي)</label>
+                <input type="text" id="newsTitleAr" placeholder="العنوان بالعربي">
+            </div>
+            <div class="form-group">
+                <label>المحتوى</label>
+                <textarea id="newsContent" placeholder="المحتوى"></textarea>
+            </div>
+            <div class="form-group">
+                <label>المحتوى (عربي)</label>
+                <textarea id="newsContentAr" placeholder="المحتوى بالعربي"></textarea>
+            </div>
+            <div class="form-group">
+                <label>النوع</label>
+                <select id="newsType">
+                    <option value="offer">عرض</option>
+                    <option value="news">خبر</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>نسبة الخصم %</label>
+                <input type="number" id="newsDiscount" placeholder="0" value="0">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('newsModal')">إلغاء</button>
+                <button class="btn-primary" onclick="createNews()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

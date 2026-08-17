@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refai Foods | أشهى الحلويات بأفضل الأسعار</title>
+    <meta name="description" content="Refai Foods - حلويات يدوية بلمسة مصرية أصيلة. اطلب الآن واستلم من أي فرع.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="topbar-right">
+                <a href="tel:16442" class="topbar-link"><i class="fas fa-phone-alt"></i> 16442</a>
+                <span class="topbar-sep">|</span>
+                <a href="#" onclick="showPage('order-tracking');return false;" class="topbar-link"><i class="fas fa-truck"></i> تتبع طلبك</a>
+            </div>
+            <div class="topbar-left">
+                <span>اطلب من أي مكان</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="main-header">
+        <div class="container header-inner">
+            <a href="#" class="logo" onclick="showPage('home');return false;">
+                <span class="logo-icon">🍬</span>
+                <div class="logo-text">
+                    <span class="logo-name">Refai Foods</span>
+                    <span class="logo-tagline">أشهى الحلويات</span>
+                </div>
+            </a>
+
+            <nav class="main-nav" id="mainNav">
+                <a href="#" onclick="showPage('home');return false;" class="nav-link active"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="#" onclick="showPage('offers');return false;" class="nav-link"><i class="fas fa-tags"></i> العروض</a>
+                <a href="#" onclick="showPage('branches');return false;" class="nav-link"><i class="fas fa-map-marker-alt"></i> فروعنا</a>
+                <a href="#" onclick="showPage('order-tracking');return false;" class="nav-link"><i class="fas fa-shipping-fast"></i> تتبع الطلب</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="action-btn" onclick="toggleSearch()" title="بحث"><i class="fas fa-search"></i></button>
+                <button class="action-btn" onclick="toggleAccount()" title="حسابي"><i class="fas fa-user"></i></button>
+                <button class="action-btn cart-btn" onclick="toggleCart()" title="السلة">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-badge" id="cartCount" style="display:none">0</span>
+                </button>
+                <button class="mobile-menu-btn" onclick="toggleMobileNav()"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SEARCH BAR -->
+    <div class="search-bar" id="searchSection" style="display:none">
+        <div class="container">
+            <div class="search-row">
+                <div class="search-input-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." oninput="searchProducts()">
+                </div>
+                <div class="branch-filter">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <select id="branchSelect" onchange="loadProducts()">
+                        <option value="">جميع الفروع</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HOME PAGE -->
+        <div id="page-home">
+
+            <!-- HERO -->
+            <section class="hero-section">
+                <div class="container">
+                    <div class="hero-content">
+                        <div class="hero-text">
+                            <span class="hero-badge"><i class="fas fa-fire"></i> عروض حصرية</span>
+                            <h1>أشهى الحلويات<br>الطازجة يومياً</h1>
+                            <p>حلويات يدوية بلمسة مصرية أصيلة، من أمهر الحلوانيين. اطلب الآن واستلم من أي فرع.</p>
+                            <div class="hero-actions">
+                                <button class="btn btn-primary btn-lg" onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">
+                                    <i class="fas fa-shopping-bag"></i> تصفح المنتجات
+                                </button>
+                                <button class="btn btn-outline btn-lg" onclick="showPage('branches')">
+                                    <i class="fas fa-map-marker-alt"></i> فروعنا
+                                </button>
+                            </div>
+                            <div class="hero-stats">
+                                <div class="stat-item">
+                                    <span class="stat-num">+200</span>
+                                    <span class="stat-label">منتج</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-num">+10</span>
+                                    <span class="stat-label">فرع</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-num">+1000</span>
+                                    <span class="stat-label">عميل</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hero-visual">
+                            <div class="hero-circle">
+                                <span class="hero-emoji">🥮</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIES -->
+            <section class="categories-section">
+                <div class="container">
+                    <div class="section-header">
+                        <h2><i class="fas fa-th-large"></i> تصفح الأصناف</h2>
+                    </div>
+                    <div class="categories-scroll" id="categoryNav"></div>
+                </div>
+            </section>
+
+            <!-- PRODUCTS -->
+            <section class="products-section" id="productsSection">
+                <div class="container">
+                    <div class="section-header">
+                        <h2><i class="fas fa-star"></i> أشهر المنتجات</h2>
+                        <a href="#" class="view-all" onclick="return false;">عرض الكل <i class="fas fa-arrow-left"></i></a>
+                    </div>
+                    <div id="content">
+                        <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> جاري تحميل المنتجات...</div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- OFFERS PAGE -->
+        <div id="page-offers" style="display:none">
+            <section class="page-section">
+                <div class="container">
+                    <h2 class="page-title"><i class="fas fa-tags"></i> العروض والأخبار</h2>
+                    <div id="offersContent">
+                        <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> جاري تحميل العروض...</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- BRANCHES PAGE -->
+        <div id="page-branches" style="display:none">
+            <section class="page-section">
+                <div class="container">
+                    <h2 class="page-title"><i class="fas fa-map-marker-alt"></i> فروعنا</h2>
+                    <div id="branchesContent">
+                        <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> جاري تحميل الفروع...</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ORDER TRACKING PAGE -->
+        <div id="page-order-tracking" style="display:none">
+            <section class="page-section">
+                <div class="container">
+                    <h2 class="page-title"><i class="fas fa-shipping-fast"></i> تتبع الطلب</h2>
+                    <div class="tracking-form">
+                        <div class="search-input-wrap" style="max-width:500px">
+                            <i class="fas fa-receipt"></i>
+                            <input type="text" id="trackingInput" placeholder="أدخل رقم الطلب (مثال: ORD-001)">
+                        </div>
+                        <button class="btn btn-primary" onclick="trackOrder()" style="margin-top:12px">
+                            <i class="fas fa-search"></i> تتبع
+                        </button>
+                    </div>
+                    <div id="trackingResult"></div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- CART SIDEBAR -->
+    <div class="sidebar-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="sidebar cart-sidebar" id="cartSidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-shopping-bag"></i> سلة المشتريات</h3>
+            <button class="close-btn" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-body" id="cartItems"></div>
+        <div class="sidebar-footer">
+            <div class="cart-total-row">
+                <span>الإجمالي</span>
+                <span id="cartTotal">0 ج.م</span>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="openCheckout()">
+                <i class="fas fa-credit-card"></i> إتمام الطلب
+            </button>
+        </div>
+    </div>
+
+    <!-- ACCOUNT SIDEBAR -->
+    <div class="sidebar-overlay" id="accountOverlay" onclick="toggleAccount()"></div>
+    <div class="sidebar account-sidebar" id="accountSidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-user-circle"></i> حسابي</h3>
+            <button class="close-btn" onclick="toggleAccount()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-body" id="accountContent"></div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-credit-card"></i> إتمام الطلب</h3>
+                <button class="close-btn" onclick="closeCheckout()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> الاسم الكامل *</label>
+                    <input type="text" id="customerName" placeholder="أدخل اسمك">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> رقم الهاتف *</label>
+                    <input type="tel" id="customerPhone" placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> العنوان</label>
+                    <textarea id="customerAddress" placeholder="العنوان بالتفصيل"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-wallet"></i> طريقة الدفع</label>
+                    <select id="paymentMethod">
+                        <option value="cash"><i class="fas fa-money-bill"></i> الدفع عند الاستلام</option>
+                        <option value="card"><i class="fas fa-credit-card"></i> بطاقة ائتمان</option>
+                        <option value="vodafone_cash"><i class="fas fa-mobile-alt"></i> فودافون كاش</option>
+                        <option value="fawry"><i class="fas fa-money-check-alt"></i> فوري</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-sticky-note"></i> ملاحظات</label>
+                    <textarea id="orderNotes" placeholder="أي ملاحظات إضافية"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeCheckout()">إلغاء</button>
+                <button class="btn btn-primary" onclick="submitOrder()"><i class="fas fa-check"></i> تأكيد الطلب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-content" id="productModalContent"></div>
+    </div>
+
+    <!-- REVIEW MODAL -->
+    <div class="modal-overlay" id="reviewModal">
+        <div class="modal-content">
+            <button class="close-btn modal-close" onclick="closeReviewModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h3><i class="fas fa-star"></i> قيم المنتج</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> اسمك</label>
+                    <input type="text" id="reviewName" placeholder="أدخل اسمك">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-star"></i> التقييم</label>
+                    <div class="star-rating" id="starRating">
+                        <span onclick="setRating(1)"><i class="fas fa-star"></i></span>
+                        <span onclick="setRating(2)"><i class="fas fa-star"></i></span>
+                        <span onclick="setRating(3)"><i class="fas fa-star"></i></span>
+                        <span onclick="setRating(4)"><i class="fas fa-star"></i></span>
+                        <span onclick="setRating(5)"><i class="fas fa-star"></i></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> تعليقك</label>
+                    <textarea id="reviewComment" placeholder="اكتب رأيك..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary btn-block" onclick="submitReview()">
+                    <i class="fas fa-paper-plane"></i> إرسال التقييم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WHATSAPP -->
+    <a href="https://wa.me/2016442" class="whatsapp-float" title="تواصل معنا على واتساب">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <span>🍬</span>
+                        <span>Refai Foods</span>
+                    </div>
+                    <p>أشهى الحلويات المصرية بلمسة عصرية. نقدم لكم أجود أنواع الحلويات الطازجة يومياً.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4><i class="fas fa-link"></i> روابط سريعة</h4>
+                    <a href="#" onclick="showPage('home');return false;"><i class="fas fa-chevron-left"></i> الرئيسية</a>
+                    <a href="#" onclick="showPage('offers');return false;"><i class="fas fa-chevron-left"></i> العروض</a>
+                    <a href="#" onclick="showPage('branches');return false;"><i class="fas fa-chevron-left"></i> فروعنا</a>
+                    <a href="#" onclick="showPage('order-tracking');return false;"><i class="fas fa-chevron-left"></i> تتبع الطلب</a>
+                </div>
+                <div class="footer-col">
+                    <h4><i class="fas fa-headset"></i> خدمة العملاء</h4>
+                    <a href="tel:16442"><i class="fas fa-phone-alt"></i> 16442</a>
+                    <a href="#"><i class="fas fa-chevron-left"></i> الأسئلة الشائعة</a>
+                    <a href="#"><i class="fas fa-chevron-left"></i> سياسة الاستبدال</a>
+                    <a href="#"><i class="fas fa-chevron-left"></i> الشروط والأحكام</a>
+                </div>
+                <div class="footer-col">
+                    <h4><i class="fas fa-credit-card"></i> طرق الدفع</h4>
+                    <div class="payment-methods">
+                        <span><i class="fas fa-credit-card"></i> فيزا</span>
+                        <span><i class="fas fa-credit-card"></i> ماستر كارد</span>
+                        <span><i class="fas fa-mobile-alt"></i> فودافون كاش</span>
+                        <span><i class="fas fa-money-check-alt"></i> فوري</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>جميع الحقوق محفوظة &copy; 2026 <strong>Refai Foods</strong></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
