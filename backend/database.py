@@ -30,5 +30,5 @@ def get_db():
 
 
 def init_db():
-    from models import product, order, user, review, notification, news, customer  # noqa: F401
+    from models import product, order, user, review, notification, news, customer, category, activity_log  # noqa: F401
     Base.metadata.create_all(bind=engine)

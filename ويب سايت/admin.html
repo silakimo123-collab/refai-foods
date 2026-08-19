@@ -4,201 +4,648 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Refai Foods - لوحة التحكم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body>
+
+    <!-- ==================== LOGIN PAGE ==================== -->
     <div id="loginPage" class="login-container">
         <div class="login-box">
-            <div class="login-logo">🍬 Refai Foods</div>
+            <div class="login-logo">
+                <span class="logo-emoji">🍬</span>
+                <span class="logo-text">Refai Foods</span>
+            </div>
             <h2>لوحة التحكم</h2>
             <div class="form-group">
-                <label>اسم المستخدم</label>
-                <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم">
+                <label for="loginUsername"><i class="fa-solid fa-user"></i> اسم المستخدم</label>
+                <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم" autocomplete="username">
             </div>
             <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور">
+                <label for="loginPassword"><i class="fa-solid fa-lock"></i> كلمة المرور</label>
+                <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" autocomplete="current-password">
             </div>
-            <button class="btn-primary" onclick="login()">تسجيل الدخول</button>
-            <p id="loginError" style="color:#DC3545;margin-top:12px;text-align:center;display:none;font-size:14px"></p>
+            <button class="btn-primary login-btn" onclick="login()">
+                <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+            </button>
+            <p id="loginError" class="login-error"></p>
         </div>
     </div>
 
-    <div id="dashboardPage" style="display:none">
+    <!-- ==================== DASHBOARD PAGE ==================== -->
+    <div id="dashboardPage" class="dashboard-page" style="display:none">
         <div class="admin-layout">
+
+            <!-- ==================== SIDEBAR ==================== -->
             <aside class="sidebar">
                 <div class="sidebar-header">
-                    <span class="logo-icon">🍬</span>
-                    <span>Refai Foods</span>
+                    <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <span class="logo-emoji">🍬</span>
+                            <span class="logo-text">Refai</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <button class="theme-toggle" onclick="toggleDarkMode()" title="الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
+                            <button class="notif-bell" onclick="loadActivityLog()" title="النشاط الأخير">
+                                <i class="fa-solid fa-bell"></i>
+                                <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <nav class="sidebar-nav">
-                    <button class="active" onclick="showSection('dashboard', this)">📊 الرئيسية</button>
-                    <button onclick="showSection('orders', this)">📦 الطلبات</button>
-                    <button onclick="showSection('products', this)">🍪 المنتجات</button>
-                    <button onclick="showSection('branches', this)">🏪 الفروع</button>
-                    <button onclick="showSection('inventory', this)">📦 المخزون</button>
-                    <button onclick="showSection('reports', this)">📈 التقارير</button>
-                    <button onclick="showSection('reviews', this)">⭐ التقييمات</button>
-                    <button onclick="showSection('notifications', this)">🔔 الإشعارات</button>
-                    <button onclick="showSection('news', this)">📰 العروض</button>
-                    <button onclick="syncData()">🔄 مزامنة</button>
-                    <button onclick="logout()" style="margin-top:auto;color:#DC3545">🚪 خروج</button>
+                    <button class="nav-item active" data-section="dashboard" onclick="showSection('dashboard', this)">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>لوحة التحكم</span>
+                    </button>
+                    <button class="nav-item" data-section="orders" onclick="showSection('orders', this)">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>الطلبات</span>
+                    </button>
+                    <button class="nav-item" data-section="products" onclick="showSection('products', this)">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span>المنتجات</span>
+                    </button>
+                    <button class="nav-item" data-section="branches" onclick="showSection('branches', this)">
+                        <i class="fa-solid fa-store"></i>
+                        <span>الفروع</span>
+                    </button>
+                    <button class="nav-item" data-section="inventory" onclick="showSection('inventory', this)">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>المخزون</span>
+                    </button>
+                    <button class="nav-item" data-section="customers" onclick="showSection('customers', this)">
+                        <i class="fa-solid fa-users"></i>
+                        <span>الزبائن</span>
+                    </button>
+                    <button class="nav-item" data-section="reviews" onclick="showSection('reviews', this)">
+                        <i class="fa-solid fa-star"></i>
+                        <span>التقييمات</span>
+                    </button>
+                    <button class="nav-item" data-section="news" onclick="showSection('news', this)">
+                        <i class="fa-solid fa-newspaper"></i>
+                        <span>الأخبار والعروض</span>
+                    </button>
+                    <button class="nav-item" data-section="reports" onclick="showSection('reports', this)">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>التقارير</span>
+                    </button>
+                    <button class="nav-item" data-section="categories" onclick="showSection('categories', this)">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>الأقسام</span>
+                    </button>
+                    <button class="nav-item" data-section="activity" onclick="showSection('activity', this)">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>سجل النشاطات</span>
+                    </button>
+                    <div class="nav-divider"></div>
+                    <button class="nav-item" onclick="syncData()">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>مزامنة البيانات</span>
+                    </button>
+                    <button class="nav-item nav-logout" onclick="logout()">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>تسجيل خروج</span>
+                    </button>
                 </nav>
             </aside>
 
+            <!-- ==================== MAIN CONTENT ==================== -->
             <main class="main-content">
-                <div id="section-dashboard" class="section active">
-                    <h1>📊 لوحة التحكم</h1>
-                    <div id="dashboardStats" class="stats-grid"></div>
+
+                <!-- ===== DASHBOARD SECTION ===== -->
+                <div id="section-dashboard" class="section" style="display:block">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</h1>
+                        <div style="display:flex;align-items:center;gap:12px">
+                            <span id="adminClock" style="font-size:13px;color:var(--text-light)"></span>
+                            <button class="btn-sm btn-confirm" id="autoRefreshBtn" onclick="toggleAutoRefresh()" title="تحديث تلقائي">
+                                <i class="fa-solid fa-rotate"></i> تحديث تلقائي
+                            </button>
+                            <button class="btn-sm btn-confirm" onclick="loadDashboard()" title="تحديث">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dashboardStats" class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-totalOrders">0</span>
+                                <span class="stat-label">إجمالي الطلبات</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-warning">
+                            <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-pendingOrders">0</span>
+                                <span class="stat-label">طلبات معلقة</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-totalProducts">0</span>
+                                <span class="stat-label">المنتجات</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-store"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-totalBranches">0</span>
+                                <span class="stat-label">الفروع</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-lowStock">0</span>
+                                <span class="stat-label">مخزون منخفض</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-icon"><i class="fa-solid fa-ban"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-outOfStock">0</span>
+                                <span class="stat-label">نفد المخزون</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid" style="margin-top:24px;display:grid;grid-template-columns:2fr 1fr;gap:24px">
+                        <div class="card">
+                            <h3><i class="fa-solid fa-chart-bar" style="color:var(--gold)"></i> المبيعات (آخر 7 أيام)</h3>
+                            <div id="salesChart" class="sales-chart"></div>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning)"></i> تنبيهات المخزون</h3>
+                            <div id="lowStockAlerts"></div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid" style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+                        <div class="card">
+                            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--gold)"></i> آخر النشاطات</h3>
+                            <div id="recentActivity"></div>
+                        </div>
+                        <div class="card">
+                            <h3><i class="fa-solid fa-server" style="color:var(--gold)"></i> معلومات النظام</h3>
+                            <div id="systemInfo"></div>
+                        </div>
+                    </div>
                     <div class="card" style="margin-top:24px">
-                        <h3>📋 آخر الطلبات</h3>
-                        <div id="recentOrders"></div>
+                        <h3><i class="fa-solid fa-clipboard-list"></i> أحدث الطلبات</h3>
+                        <div id="recentOrders" class="table-container"></div>
                     </div>
                 </div>
 
-                <div id="section-orders" class="section">
-                    <h1>📦 الطلبات</h1>
-                    <div class="filter-bar">
-                        <select id="orderStatusFilter" onchange="loadOrders()">
-                            <option value="">الكل</option>
-                            <option value="pending">قيد الانتظار</option>
-                            <option value="confirmed">مؤكد</option>
-                            <option value="preparing">قيد التحضير</option>
-                            <option value="ready">جاهز</option>
-                            <option value="delivered">تم التوصيل</option>
-                            <option value="cancelled">ملغي</option>
-                        </select>
+                <!-- ===== ORDERS SECTION ===== -->
+                <div id="section-orders" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-clipboard-list"></i> الطلبات</h1>
+                <div class="filter-bar">
+                    <select id="orderStatusFilter" onchange="loadOrders()">
+                        <option value="">الكل</option>
+                        <option value="pending">معلق</option>
+                        <option value="confirmed">مؤكد</option>
+                        <option value="preparing">قيد التحضير</option>
+                        <option value="ready">جاهز</option>
+                        <option value="delivered">تم التوصيل</option>
+                        <option value="cancelled">ملغي</option>
+                    </select>
+                    <a href="/api/admin/export/orders" target="_blank" class="btn-secondary btn-sm">
+                        <i class="fa-solid fa-file-excel"></i> تصدير Excel
+                    </a>
+                    <button class="btn-secondary btn-sm" onclick="loadOrders()">
+                        <i class="fa-solid fa-arrows-rotate"></i> تحديث
+                    </button>
+                </div>
                     </div>
-                    <div id="ordersTable"></div>
+                    <div class="card">
+                        <div id="ordersTable" class="table-container"></div>
+                    </div>
                 </div>
 
-                <div id="section-products" class="section">
-                    <h1>🍪 المنتجات</h1>
-                    <div id="productsTable"></div>
+                <!-- ===== PRODUCTS SECTION ===== -->
+                <div id="section-products" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-bag-shopping"></i> المنتجات</h1>
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="productSearch" placeholder="بحث عن منتج..." oninput="handleProductSearch(this.value)">
+                            </div>
+                            <a href="/api/admin/export/products" target="_blank" class="btn-secondary btn-sm">
+                                <i class="fa-solid fa-file-excel"></i> تصدير Excel
+                            </a>
+                            <button class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">
+                                <i class="fa-solid fa-file-import"></i> استيراد Excel
+                            </button>
+                            <input type="file" id="importFileInput" accept=".xlsx,.xls" style="display:none" onchange="importProducts(event)">
+                            <button class="btn-primary" onclick="openAddProduct()">
+                                <i class="fa-solid fa-plus"></i> إضافة منتج جديد
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div id="productsTable" class="table-container"></div>
+                    </div>
                 </div>
 
-                <div id="section-branches" class="section">
-                    <h1>🏪 الفروع</h1>
-                    <div id="branchesTable"></div>
+                <!-- ===== BRANCHES SECTION ===== -->
+                <div id="section-branches" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-store"></i> الفروع</h1>
+                        <button class="btn-primary" onclick="openAddBranch()">
+                            <i class="fa-solid fa-plus"></i> إضافة فرع جديد
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div id="branchesTable" class="table-container"></div>
+                    </div>
                 </div>
 
-                <div id="section-inventory" class="section">
-                    <h1>📦 المخزون</h1>
-                    <div id="inventoryTable"></div>
+                <!-- ===== INVENTORY SECTION ===== -->
+                <div id="section-inventory" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-boxes-stacked"></i> المخزون</h1>
+                        <div class="filter-bar">
+                            <select id="inventoryBranchFilter" onchange="loadInventory()">
+                                <option value="">اختر الفرع</option>
+                            </select>
+                            <button class="btn-secondary btn-sm" onclick="loadInventory()">
+                                <i class="fa-solid fa-arrows-rotate"></i> تحديث
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div id="inventoryTable" class="table-container"></div>
+                    </div>
                 </div>
 
-                <div id="section-reports" class="section">
-                    <h1>📈 التقارير والمبيعات</h1>
-                    <div id="reportStats" class="stats-grid"></div>
+                <!-- ===== CUSTOMERS SECTION ===== -->
+                <div id="section-customers" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-users"></i> الزبائن</h1>
+                        <div class="filter-bar">
+                            <a href="/api/admin/export/customers" target="_blank" class="btn-secondary btn-sm">
+                                <i class="fa-solid fa-file-excel"></i> تصدير Excel
+                            </a>
+                            <button class="btn-secondary btn-sm" onclick="loadCustomers()">
+                                <i class="fa-solid fa-arrows-rotate"></i> تحديث
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div id="customersTable" class="table-container"></div>
+                    </div>
+                </div>
+
+                <!-- ===== REVIEWS SECTION ===== -->
+                <div id="section-reviews" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-star"></i> التقييمات</h1>
+                    </div>
+                    <div class="card">
+                        <div id="reviewsTable" class="table-container"></div>
+                    </div>
+                </div>
+
+                <!-- ===== NEWS SECTION ===== -->
+                <div id="section-news" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-newspaper"></i> الأخبار والعروض</h1>
+                        <button class="btn-primary" onclick="openAddNews()">
+                            <i class="fa-solid fa-plus"></i> إضافة خبر/عرض
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div id="newsTable" class="table-container"></div>
+                    </div>
+                </div>
+
+                <!-- ===== REPORTS SECTION ===== -->
+                <div id="section-reports" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-chart-column"></i> التقارير</h1>
+                    </div>
+                    <div id="reportStats" class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="report-todaySales">0</span>
+                                <span class="stat-label">مبيعات اليوم</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="report-monthSales">0</span>
+                                <span class="stat-label">مبيعات الشهر</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="report-totalProducts">0</span>
+                                <span class="stat-label">إجمالي المنتجات</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="report-lowStock">0</span>
+                                <span class="stat-label">مخزون منخفض</span>
+                            </div>
+                        </div>
+                    </div>
                     <div class="card" style="margin-top:24px">
-                        <h3>📊 المبيعات اليومية (آخر 7 أيام)</h3>
-                        <div id="dailySalesChart"></div>
+                        <h3><i class="fa-solid fa-chart-line"></i> المبيعات اليومية</h3>
+                        <div id="dailySalesChart" class="table-container"></div>
                     </div>
                     <div class="card" style="margin-top:20px">
-                        <h3>🏆 أفضل المنتجات</h3>
-                        <div id="topProducts"></div>
+                        <h3><i class="fa-solid fa-trophy"></i> أفضل المنتجات مبيعاً</h3>
+                        <div id="topProducts" class="table-container"></div>
                     </div>
                     <div class="card" style="margin-top:20px">
-                        <h3>🏪 أداء الفروع</h3>
-                        <div id="branchPerformance"></div>
+                        <h3><i class="fa-solid fa-store"></i> أداء الفروع</h3>
+                        <div id="branchPerformance" class="table-container"></div>
                     </div>
                 </div>
 
-                <div id="section-reviews" class="section">
-                    <h1>⭐ التقييمات</h1>
-                    <div id="reviewsContent"></div>
+                <!-- ===== CATEGORIES SECTION ===== -->
+                <div id="section-categories" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-layer-group"></i> إدارة الأقسام</h1>
+                        <button class="btn-primary" onclick="openAddCategory()">
+                            <i class="fa-solid fa-plus"></i> إضافة قسم جديد
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div id="categoriesTable" class="table-container"></div>
+                    </div>
                 </div>
 
-                <div id="section-notifications" class="section">
-                    <h1>🔔 الإشعارات</h1>
-                    <div class="filter-bar">
-                        <button class="btn-primary" onclick="openSendNotification()" style="width:auto;padding:12px 24px;border-radius:10px">إرسال إشعار جديد</button>
+                <!-- ===== ACTIVITY LOG SECTION ===== -->
+                <div id="section-activity" class="section" style="display:none">
+                    <div class="section-header">
+                        <h1><i class="fa-solid fa-clock-rotate-left"></i> سجل النشاطات</h1>
+                        <button class="btn-primary" onclick="loadActivityLog()">
+                            <i class="fa-solid fa-arrows-rotate"></i> تحديث
+                        </button>
                     </div>
-                    <div id="notificationsTable"></div>
+                    <div class="card">
+                        <div id="activityLogTable" class="table-container"></div>
+                    </div>
                 </div>
 
-                <div id="section-news" class="section">
-                    <h1>📰 العروض والأخبار</h1>
-                    <div class="filter-bar">
-                        <button class="btn-primary" onclick="openCreateNews()" style="width:auto;padding:12px 24px;border-radius:10px">إضافة عرض جديد</button>
-                    </div>
-                    <div id="newsTable"></div>
-                </div>
             </main>
         </div>
     </div>
 
-    <div class="modal-overlay" id="notificationModal">
-        <div class="modal">
-            <h2>🔔 إرسال إشعار</h2>
-            <div class="form-group">
-                <label>العنوان</label>
-                <input type="text" id="notifTitle" placeholder="عنوان الإشعار">
+    <!-- ==================== PRODUCT MODAL ==================== -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle"><i class="fa-solid fa-bag-shopping"></i> إضافة منتج جديد</h2>
+                <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
             </div>
-            <div class="form-group">
-                <label>العنوان (عربي)</label>
-                <input type="text" id="notifTitleAr" placeholder="العنوان بالعربي">
+            <div class="modal-body">
+                <input type="hidden" id="productEditId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productCode">كود المنتج</label>
+                        <input type="text" id="productCode" placeholder="مثال: PROD-001">
+                    </div>
+                    <div class="form-group">
+                        <label for="productNameAr">الاسم (عربي)</label>
+                        <input type="text" id="productNameAr" placeholder="اسم المنتج بالعربي">
+                    </div>
+                    <div class="form-group">
+                        <label for="productNameEn">الاسم (إنجليزي)</label>
+                        <input type="text" id="productNameEn" placeholder="Product name in English">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productDescAr">الوصف (عربي)</label>
+                        <textarea id="productDescAr" placeholder="وصف المنتج بالعربي" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescEn">الوصف (إنجليزي)</label>
+                        <textarea id="productDescEn" placeholder="Product description in English" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productCategoryAr">القسم (عربي)</label>
+                        <input type="text" id="productCategoryAr" placeholder="مثال: حلويات شرقية">
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategoryEn">القسم (إنجليزي)</label>
+                        <input type="text" id="productCategoryEn" placeholder="Example: Eastern Sweets">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productPrice">السعر</label>
+                        <input type="number" id="productPrice" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="productUnit">وحدة القياس</label>
+                        <input type="text" id="productUnit" placeholder="مثال: كيلو، قطعة، صندوق">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>صورة المنتج</label>
+                    <input type="hidden" id="productImageUrl">
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p>اسحب الصورة هنا أو انقر للاختيار</p>
+                        </div>
+                        <input type="file" id="productImageInput" accept="image/*" style="display:none" onchange="previewImage(event)">
+                        <img id="productImagePreview" class="image-preview" style="display:none" alt="معاينة الصورة">
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>الرسالة</label>
-                <textarea id="notifMessage" placeholder="نص الإشعار"></textarea>
-            </div>
-            <div class="form-group">
-                <label>الرسالة (عربي)</label>
-                <textarea id="notifMessageAr" placeholder="النص بالعربي"></textarea>
-            </div>
-            <div class="form-group">
-                <label>النوع</label>
-                <select id="notifType">
-                    <option value="info">معلومات</option>
-                    <option value="offer">عرض</option>
-                    <option value="order">طلب</option>
-                    <option value="alert">تنبيه</option>
-                </select>
-            </div>
-            <div class="modal-actions">
-                <button class="btn-secondary" onclick="closeModal('notificationModal')">إلغاء</button>
-                <button class="btn-primary" onclick="sendNotification()">إرسال</button>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('productModal')">
+                    <i class="fa-solid fa-xmark"></i> إلغاء
+                </button>
+                <button class="btn-primary" onclick="saveProduct()">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ
+                </button>
             </div>
         </div>
     </div>
 
-    <div class="modal-overlay" id="newsModal">
-        <div class="modal">
-            <h2>📰 إضافة عرض/خبر</h2>
-            <div class="form-group">
-                <label>العنوان</label>
-                <input type="text" id="newsTitle" placeholder="العنوان">
+    <!-- ==================== BRANCH MODAL ==================== -->
+    <div class="modal-overlay" id="branchModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="branchModalTitle"><i class="fa-solid fa-store"></i> إضافة فرع جديد</h2>
+                <button class="modal-close" onclick="closeModal('branchModal')">&times;</button>
             </div>
-            <div class="form-group">
-                <label>العنوان (عربي)</label>
-                <input type="text" id="newsTitleAr" placeholder="العنوان بالعربي">
+            <div class="modal-body">
+                <input type="hidden" id="branchEditId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="branchNameAr">الاسم (عربي)</label>
+                        <input type="text" id="branchNameAr" placeholder="اسم الفرع بالعربي">
+                    </div>
+                    <div class="form-group">
+                        <label for="branchNameEn">الاسم (إنجليزي)</label>
+                        <input type="text" id="branchNameEn" placeholder="Branch name in English">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="branchAddress">العنوان</label>
+                    <input type="text" id="branchAddress" placeholder="العنوان التفصيلي">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="branchCity">المدينة</label>
+                        <input type="text" id="branchCity" placeholder="المدينة">
+                    </div>
+                    <div class="form-group">
+                        <label for="branchPhone">الهاتف</label>
+                        <input type="text" id="branchPhone" placeholder="رقم الهاتف">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="branchLat">خط العرض</label>
+                        <input type="number" id="branchLat" placeholder="مثال: 24.7136" step="any">
+                    </div>
+                    <div class="form-group">
+                        <label for="branchLng">خط الطول</label>
+                        <input type="number" id="branchLng" placeholder="مثال: 46.6753" step="any">
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>المحتوى</label>
-                <textarea id="newsContent" placeholder="المحتوى"></textarea>
-            </div>
-            <div class="form-group">
-                <label>المحتوى (عربي)</label>
-                <textarea id="newsContentAr" placeholder="المحتوى بالعربي"></textarea>
-            </div>
-            <div class="form-group">
-                <label>النوع</label>
-                <select id="newsType">
-                    <option value="offer">عرض</option>
-                    <option value="news">خبر</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>نسبة الخصم %</label>
-                <input type="number" id="newsDiscount" placeholder="0" value="0">
-            </div>
-            <div class="modal-actions">
-                <button class="btn-secondary" onclick="closeModal('newsModal')">إلغاء</button>
-                <button class="btn-primary" onclick="createNews()">حفظ</button>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('branchModal')">
+                    <i class="fa-solid fa-xmark"></i> إلغاء
+                </button>
+                <button class="btn-primary" onclick="saveBranch()">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ
+                </button>
             </div>
         </div>
     </div>
+
+    <!-- ==================== ORDER DETAIL MODAL ==================== -->
+    <div class="modal-overlay" id="orderDetailModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-clipboard-list"></i> تفاصيل الطلب</h2>
+                <button class="modal-close" onclick="closeModal('orderDetailModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="order-info-grid">
+                    <div class="info-item">
+                        <label>رقم الطلب</label>
+                        <span id="orderDetailId">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>العميل</label>
+                        <span id="orderDetailCustomer">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>الهاتف</label>
+                        <span id="orderDetailPhone">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>العنوان</label>
+                        <span id="orderDetailAddress">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>طريقة الدفع</label>
+                        <span id="orderDetailPayment">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>ملاحظات</label>
+                        <span id="orderDetailNotes">-</span>
+                    </div>
+                </div>
+                <div style="margin-top:20px">
+                    <h3><i class="fa-solid fa-list"></i> المنتجات المطلوبة</h3>
+                    <div id="orderDetailItems" class="table-container"></div>
+                </div>
+                <div class="order-total">
+                    <span>المبلغ الإجمالي:</span>
+                    <span id="orderDetailTotal" class="total-value">0 ر.س</span>
+                </div>
+            </div>
+            <div class="modal-footer" id="orderDetailActions">
+                <button class="btn-secondary" onclick="closeModal('orderDetailModal')">
+                    <i class="fa-solid fa-xmark"></i> إغلاق
+                </button>
+                <button class="btn-primary" onclick="printInvoice()">
+                    <i class="fa-solid fa-print"></i> طباعة الفاتورة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NEWS MODAL ==================== -->
+    <div class="modal-overlay" id="newsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="newsModalTitle"><i class="fa-solid fa-newspaper"></i> إضافة خبر أو عرض</h2>
+                <button class="modal-close" onclick="closeModal('newsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="newsEditId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newsTitleAr">العنوان (عربي)</label>
+                        <input type="text" id="newsTitleAr" placeholder="العنوان بالعربي">
+                    </div>
+                    <div class="form-group">
+                        <label for="newsTitleEn">العنوان (إنجليزي)</label>
+                        <input type="text" id="newsTitleEn" placeholder="Title in English">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newsContentAr">المحتوى (عربي)</label>
+                        <textarea id="newsContentAr" placeholder="المحتوى بالعربي" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsContentEn">المحتوى (إنجليزي)</label>
+                        <textarea id="newsContentEn" placeholder="Content in English" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newsType">النوع</label>
+                        <select id="newsType">
+                            <option value="offer">عرض</option>
+                            <option value="news">خبر</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsDiscount">نسبة الخصم %</label>
+                        <input type="number" id="newsDiscount" placeholder="0" min="0" max="100" value="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('newsModal')">
+                    <i class="fa-solid fa-xmark"></i> إلغاء
+                </button>
+                <button class="btn-primary" onclick="saveNews()">
+                    <i class="fa-solid fa-floppy-disk"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="toast-container"></div>
 
     <script src="/js/admin.js"></script>
 </body>

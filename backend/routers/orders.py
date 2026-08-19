@@ -5,9 +5,8 @@ from pydantic import BaseModel
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from database import get_db
-from models.product import Product
+from models.product import Product, Branch, BranchInventory
 from models.order import Order, OrderItem
-from models.product import Branch
 
 router = APIRouter(prefix="/api/orders", tags=["Orders"])
 
@@ -25,6 +24,49 @@ class OrderCreate(BaseModel):
     items: List[OrderItemCreate]
     payment_method: str = "cash"
     notes: str = ""
+
+
+def deduct_inventory(db: Session, branch_id: int, items: list):
+    for item in items:
+        product = db.query(Product).filter(Product.id == item.product_id).first()
+        if not product:
+            raise HTTPException(status_code=404, detail=f"Product {item.product_id} not found")
+
+        inv = db.query(BranchInventory).filter(
+            BranchInventory.branch_id == branch_id,
+            BranchInventory.product_id == item.product_id,
+        ).first()
+
+        if not inv:
+            raise HTTPException(
+                status_code=400,
+                detail=f"المنتج '{product.name_ar or product.name}' غير متوفر في هذا الفرع"
+            )
+
+        if inv.available_quantity < item.quantity:
+            raise HTTPException(
+                status_code=400,
+                detail=f"المخزون غير كافي للمنتج '{product.name_ar or product.name}' — المتوفر: {inv.available_quantity}"
+            )
+
+        inv.quantity -= item.quantity
+        inv.available_quantity = inv.quantity - inv.reserved_quantity
+        inv.last_synced = datetime.utcnow()
+
+
+def restore_inventory(db: Session, order):
+    if not order.branch_id:
+        return
+    items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
+    for item in items:
+        inv = db.query(BranchInventory).filter(
+            BranchInventory.branch_id == order.branch_id,
+            BranchInventory.product_id == item.product_id,
+        ).first()
+        if inv:
+            inv.quantity += item.quantity
+            inv.available_quantity = inv.quantity - inv.reserved_quantity
+            inv.last_synced = datetime.utcnow()
 
 
 @router.post("")
@@ -49,6 +91,12 @@ def create_order(data: OrderCreate, db: Session = Depends(get_db)):
             unit_price=product.price,
             total_price=item_total,
         ))
+
+    if data.branch_id:
+        branch = db.query(Branch).filter(Branch.id == data.branch_id).first()
+        if not branch:
+            raise HTTPException(status_code=404, detail="Branch not found")
+        deduct_inventory(db, data.branch_id, data.items)
 
     order = Order(
         order_number=order_number,
@@ -87,12 +135,20 @@ def get_order(order_number: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Order not found")
 
     items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
+    branch_name = ""
+    if order.branch_id:
+        branch = db.query(Branch).filter(Branch.id == order.branch_id).first()
+        if branch:
+            branch_name = branch.name_ar or branch.name
+
     return {
         "id": order.id,
         "order_number": order.order_number,
         "customer_name": order.customer_name,
         "customer_phone": order.customer_phone,
         "customer_address": order.customer_address,
+        "branch_id": order.branch_id,
+        "branch_name": branch_name,
         "total_amount": order.total_amount,
         "status": order.status,
         "payment_method": order.payment_method,
@@ -114,12 +170,15 @@ def get_order(order_number: str, db: Session = Depends(get_db)):
 @router.get("")
 def list_orders(
     status: str = None,
+    phone: str = None,
     limit: int = 50,
     db: Session = Depends(get_db),
 ):
     q = db.query(Order)
     if status:
         q = q.filter(Order.status == status)
+    if phone:
+        q = q.filter(Order.customer_phone == phone)
     orders = q.order_by(Order.created_at.desc()).limit(limit).all()
     return [
         {

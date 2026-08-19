@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from database import get_db
 from models.review import ProductReview
+from models.product import Product
 
 router = APIRouter(prefix="/api/reviews", tags=["Reviews"])
 
@@ -30,6 +31,30 @@ def create_review(data: ReviewCreate, db: Session = Depends(get_db)):
     db.add(review)
     db.commit()
     return {"message": "Review submitted successfully", "id": review.id}
+
+
+@router.get("/all")
+def list_all_reviews(db: Session = Depends(get_db)):
+    reviews = (
+        db.query(ProductReview)
+        .order_by(ProductReview.created_at.desc())
+        .all()
+    )
+    result = []
+    for r in reviews:
+        product = db.query(Product).filter(Product.id == r.product_id).first()
+        result.append({
+            "id": r.id,
+            "product_id": r.product_id,
+            "product_name": product.name if product else "Unknown",
+            "customer_name": r.customer_name,
+            "customer_phone": r.customer_phone,
+            "rating": r.rating,
+            "comment": r.comment,
+            "is_approved": r.is_approved,
+            "created_at": r.created_at.isoformat(),
+        })
+    return result
 
 
 @router.get("/product/{product_id}")

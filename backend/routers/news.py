@@ -21,6 +21,43 @@ class NewsCreate(BaseModel):
     end_date: Optional[str] = None
 
 
+class NewsUpdate(BaseModel):
+    title: Optional[str] = None
+    title_ar: Optional[str] = None
+    content: Optional[str] = None
+    content_ar: Optional[str] = None
+    image_url: Optional[str] = None
+    type: Optional[str] = None
+    discount_percent: Optional[int] = None
+    is_active: Optional[bool] = None
+
+
+@router.get("/all")
+def list_all_news(db: Session = Depends(get_db)):
+    items = (
+        db.query(NewsOffer)
+        .order_by(NewsOffer.created_at.desc())
+        .all()
+    )
+    result = []
+    for n in items:
+        result.append({
+            "id": n.id,
+            "title": n.title,
+            "title_ar": n.title_ar,
+            "content": n.content,
+            "content_ar": n.content_ar,
+            "image_url": n.image_url,
+            "type": n.type,
+            "discount_percent": n.discount_percent,
+            "is_active": n.is_active,
+            "start_date": n.start_date.isoformat() if n.start_date else None,
+            "end_date": n.end_date.isoformat() if n.end_date else None,
+            "created_at": n.created_at.isoformat(),
+        })
+    return result
+
+
 @router.get("")
 def list_news(db: Session = Depends(get_db)):
     now = datetime.utcnow()
@@ -92,6 +129,19 @@ def create_news(data: NewsCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(n)
     return {"id": n.id, "message": "Created successfully"}
+
+
+@router.put("/{news_id}")
+def update_news(news_id: int, data: NewsUpdate, db: Session = Depends(get_db)):
+    n = db.query(NewsOffer).filter(NewsOffer.id == news_id).first()
+    if not n:
+        raise HTTPException(status_code=404, detail="Not found")
+    update_data = data.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(n, field, value)
+    db.commit()
+    db.refresh(n)
+    return {"message": "Updated successfully"}
 
 
 @router.delete("/{news_id}")

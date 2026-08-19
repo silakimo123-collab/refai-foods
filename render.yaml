@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r backend/requirements.txt
-    startCommand: python backend/main.py
+    startCommand: cd backend && python seed.py && python main.py
     envVars:
       - key: SECRET_KEY
         generateValue: true
@@ -12,5 +12,7 @@ services:
         value: "*"
       - key: PYTHON_VERSION
         value: "3.11"
+      - key: PYTHONIOENCODING
+        value: "utf-8"
     healthCheckPath: /
     autoDeploy: true

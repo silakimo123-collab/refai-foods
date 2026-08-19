@@ -1,9 +1,11 @@
 import logging
+import shutil
+import uuid
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from pathlib import Path
 
 from config import ALLOWED_ORIGINS, SYNC_INTERVAL_SECONDS
@@ -17,6 +19,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "ويب سايت"
+UPLOAD_DIR = FRONTEND_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
 
 
 @asynccontextmanager
@@ -65,7 +69,24 @@ app.include_router(reports.router)
 app.include_router(news.router)
 app.include_router(customers.router)
 
+
+@app.post("/api/upload")
+async def upload_file(file: UploadFile = File(...)):
+    if not file.content_type or not file.content_type.startswith("image/"):
+        return JSONResponse(status_code=400, content={"detail": "Only image files are allowed."})
+
+    ext = Path(file.filename).suffix if file.filename else ".png"
+    filename = f"{uuid.uuid4().hex}{ext}"
+    filepath = UPLOAD_DIR / filename
+
+    with open(filepath, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    return {"url": f"/uploads/{filename}"}
+
+
 if FRONTEND_DIR.exists():
+    app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
     app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
     app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
     app.mount("/images", StaticFiles(directory=str(FRONTEND_DIR / "images")), name="images")

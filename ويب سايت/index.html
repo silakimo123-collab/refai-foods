@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=2">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <header class="main-header">
         <div class="container header-inner">
             <a href="#" class="logo" onclick="showPage('home');return false;">
-                <span class="logo-icon">🍬</span>
+                <img src="/uploads/refai-logo.jpg" alt="الرفاعي" class="logo-img">
                 <div class="logo-text">
                     <span class="logo-name">Refai Foods</span>
                     <span class="logo-tagline">أشهى الحلويات</span>
@@ -42,6 +42,7 @@
                 <a href="#" onclick="showPage('home');return false;" class="nav-link active"><i class="fas fa-home"></i> الرئيسية</a>
                 <a href="#" onclick="showPage('offers');return false;" class="nav-link"><i class="fas fa-tags"></i> العروض</a>
                 <a href="#" onclick="showPage('branches');return false;" class="nav-link"><i class="fas fa-map-marker-alt"></i> فروعنا</a>
+                <a href="#" onclick="showPage('my-orders');return false;" class="nav-link"><i class="fas fa-box"></i> طلباتي</a>
                 <a href="#" onclick="showPage('order-tracking');return false;" class="nav-link"><i class="fas fa-shipping-fast"></i> تتبع الطلب</a>
             </nav>
 
@@ -189,6 +190,18 @@
             </section>
         </div>
 
+        <!-- MY ORDERS PAGE -->
+        <div id="page-my-orders" style="display:none">
+            <section class="page-section">
+                <div class="container">
+                    <h2 class="page-title"><i class="fas fa-box"></i> طلباتي</h2>
+                    <div id="myOrdersContent">
+                        <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> جاري تحميل طلباتك...</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
     </main>
 
     <!-- CART SIDEBAR -->
@@ -228,6 +241,12 @@
                 <button class="close-btn" onclick="closeCheckout()"><i class="fas fa-times"></i></button>
             </div>
             <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-store"></i> الفرع *</label>
+                    <select id="checkoutBranch">
+                        <option value="">اختر الفرع للاستلام</option>
+                    </select>
+                </div>
                 <div class="form-group">
                     <label><i class="fas fa-user"></i> الاسم الكامل *</label>
                     <input type="text" id="customerName" placeholder="أدخل اسمك">
@@ -301,18 +320,13 @@
         </div>
     </div>
 
-    <!-- WHATSAPP -->
-    <a href="https://wa.me/2016442" class="whatsapp-float" title="تواصل معنا على واتساب">
-        <i class="fab fa-whatsapp"></i>
-    </a>
-
     <!-- FOOTER -->
     <footer class="main-footer">
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
                     <div class="footer-logo">
-                        <span>🍬</span>
+                        <img src="/uploads/refai-logo.jpg" alt="الرفاعي" class="footer-logo-img">
                         <span>Refai Foods</span>
                     </div>
                     <p>أشهى الحلويات المصرية بلمسة عصرية. نقدم لكم أجود أنواع الحلويات الطازجة يومياً.</p>
@@ -320,7 +334,7 @@
                         <a href="#"><i class="fab fa-facebook-f"></i></a>
                         <a href="#"><i class="fab fa-instagram"></i></a>
                         <a href="#"><i class="fab fa-tiktok"></i></a>
-                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://wa.me/201206387112" target="_blank"><i class="fab fa-whatsapp"></i></a>
                     </div>
                 </div>
                 <div class="footer-col">
@@ -353,6 +367,51 @@
         </div>
     </footer>
 
-    <script src="/js/app.js"></script>
+    <!-- SCROLL TO TOP -->
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- WHATSAPP CHAT WIDGET -->
+    <div class="wa-chat-widget" id="waChatWidget">
+        <div class="wa-chat-popup" id="waChatPopup" style="display:none">
+            <div class="wa-chat-header">
+                <img src="/uploads/refai-logo.jpg" alt="Refai" class="wa-chat-avatar">
+                <div class="wa-chat-header-info">
+                    <strong>Refai Foods</strong>
+                    <small>متصل الآن</small>
+                </div>
+                <button class="wa-chat-close" onclick="toggleWaChat()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="wa-chat-body">
+                <div class="wa-chat-msg wa-chat-bot">
+                    <div class="wa-chat-bubble">
+                        مرحباً! 👋<br>إزاي نقدر نساعدك؟ ابعتلنا رسالة على الواتساب
+                    </div>
+                </div>
+                <div class="wa-chat-quick">
+                    <a href="https://wa.me/201206387112?text=مرحباً، عايز أستفسر" target="_blank" class="wa-quick-btn">
+                        <i class="fab fa-whatsapp"></i> استفسار عام
+                    </a>
+                    <a href="https://wa.me/201206387112?text=مرحباً، عايز أعمل أوردر" target="_blank" class="wa-quick-btn">
+                        <i class="fas fa-shopping-bag"></i> عمل أوردر
+                    </a>
+                    <a href="https://wa.me/201206387112?text=مرحباً، عندي شكوى" target="_blank" class="wa-quick-btn">
+                        <i class="fas fa-headset"></i> شكوى أو ملاحظة
+                    </a>
+                </div>
+            </div>
+            <div class="wa-chat-footer">
+                <a href="https://wa.me/201206387112" target="_blank" class="wa-chat-send">
+                    <i class="fab fa-whatsapp"></i> افتح الواتساب
+                </a>
+            </div>
+        </div>
+        <button class="wa-chat-btn" onclick="toggleWaChat()" id="waChatBtn">
+            <i class="fab fa-whatsapp"></i>
+        </button>
+    </div>
+
+    <script src="/js/app.js?v=2"></script>
 </body>
 </html>
